@@ -7,7 +7,7 @@ Entregar una aplicación web local que permita administrar edificios y departame
 - Edificios: nombre y dirección obligatorios; latitud [-90, 90]; longitud [-180, 180]. CRUD administrador; no eliminar con departamentos asociados.
 - Departamentos: número requerido y único por edificio; piso entero >= 0; área decimal > 0; dormitorios/baños enteros >= 0; precio decimal > 0; descripción requerida; estado Disponible o Vendido; siempre asociados a edificio existente.
 - Catálogo público para visitantes y mapa Leaflet + OpenStreetMap.
-- Un único administrador autenticado mediante contraseña configurada como hash Argon2id en `ADMIN_PASSWORD_HASH`, con sesiones de cookie seguras y protección CSRF en modificaciones.
+- Un administrador autenticado con Argon2id (`ADMIN_PASSWORD_HASH`), sesiones servidoras persistidas en SQLite, cookies seguras y protección CSRF en mutaciones.
 
 ## Calidad y seguridad
 - React + TypeScript + Vite, con pruebas Vitest.

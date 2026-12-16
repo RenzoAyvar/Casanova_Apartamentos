@@ -19,11 +19,11 @@ CasaNova es una aplicación local para administrar edificios y departamentos y o
 - No instalar dependencias hasta que se apruebe el inicio de PR1.
 
 ## Seguridad y evidencia
-- Hay un único administrador. La aplicación recibe el hash Argon2id de su contraseña por `ADMIN_PASSWORD_HASH`; nunca guardar ni versionar contraseña original, hash real o secretos. No usar credenciales predeterminadas. Documentar generación local segura del hash y configuración de la variable en PowerShell sin incluir valores funcionales en el repositorio.
-- La autenticación usa sesiones mediante cookies `HttpOnly`, `SameSite=Strict` para la aplicación local y `Secure` cuando se use HTTPS. La sesión tiene expiración absoluta de 30 minutos y se invalida al cerrar sesión. No almacenar tokens de autenticación en `localStorage` ni `sessionStorage`.
-- Toda operación que modifica información requiere sesión administrativa y protección CSRF validada por FastAPI. El backend comprueba sesión y autorización en cada operación protegida; ocultar controles React no es seguridad.
-- Si `ADMIN_PASSWORD_HASH` no está configurada, el acceso administrativo permanece deshabilitado; el catálogo público sigue disponible. Hash malformado produce error de configuración seguro, sin revelar valores sensibles.
-- Nunca mostrar contraseñas, hashes, cookies, identificadores de sesión ni secretos en logs o respuestas HTTP.
+- Hay un único administrador. La aplicación recibe el hash Argon2id por `ADMIN_PASSWORD_HASH`; nunca guardar ni versionar contraseña original, hash real o secretos. No usar credenciales predeterminadas.
+- Las sesiones administrativas se persisten del lado servidor en SQLite. Cada identificador se genera con generador criptográficamente seguro; login exitoso crea un identificador nuevo. La cookie es `HttpOnly`, `SameSite=Strict` local y `Secure` bajo HTTPS. Sesión de expiración absoluta de 30 minutos, sin renovación automática que la prolongue indefinidamente.
+- FastAPI comprueba existencia, vigencia y revocación de la sesión en cada operación protegida. Logout revoca la sesión en SQLite y expira la cookie. Mutaciones requieren token CSRF vinculado a la sesión y validado por FastAPI. No guardar tokens en `localStorage`/`sessionStorage`.
+- Si `ADMIN_PASSWORD_HASH` falta o es inválida, no permitir acceso administrativo; el catálogo público permanece disponible. No exponer contraseñas, hashes, IDs de sesión, cookies, tokens CSRF ni secretos en logs o respuestas.
+- Documentar generación local del hash y configuración de variable en PowerShell sin valores funcionales, credenciales ni secretos en repositorio.
 - No implementar registro público, recuperación de contraseñas ni múltiples administradores.
 - No introduzcas vulnerabilidades intencionalmente. PR1 incluye pruebas ZAP y manuales autorizadas solo contra CasaNova local; preserva evidencia original y sanitiza copias versionables. PR2 revisa y mitiga hallazgos de PR1, repite validaciones y compara resultados.
 - No pruebes sistemas ajenos. No guardes secretos, credenciales ni datos personales reales en evidencias versionadas.

@@ -21,10 +21,13 @@ Aplicación CasaNova funcional en Windows local, con gestión completa de edific
 - La aplicación recibe el hash de contraseña mediante `ADMIN_PASSWORD_HASH`. El algoritmo es Argon2id. Nunca almacenar/versionar la contraseña original ni incluir un hash real, contraseña, secreto o credencial en archivos del repositorio. No usar contraseñas predeterminadas ni valores de ejemplo funcionales.
 - Documentar generación local del hash con una herramienta aprobada al implementar y configuración de `ADMIN_PASSWORD_HASH` en PowerShell. No instalar herramientas ahora. Ejemplo documental debe usar marcador claramente ficticio y no pegable/funcional; indicar que el valor real se define localmente fuera del control de versiones y no se registra en historial o logs.
 - Si la variable no está configurada, denegar todo acceso administrativo sin impedir la consulta pública. Si el hash tiene formato inválido, fallar de forma segura con error de configuración genérico; no degradar a autenticación permisiva ni usar credenciales por defecto.
-- Inicio de sesión crea sesión autenticada mediante cookie `HttpOnly`. Configurar `SameSite=Strict` para la aplicación local. Establecer `Secure` cuando se ejecute mediante HTTPS (en HTTP local de desarrollo no exigirlo). Cookie con expiración absoluta de 30 minutos; cerrar sesión invalida la sesión en el servidor y expira la cookie.
+- Las sesiones administrativas se almacenan del lado servidor en SQLite. El identificador de sesión se genera con un generador criptográficamente seguro; cada login correcto rota/genera un identificador nuevo, sin reutilizar el previo. El identificador opaco se entrega solo mediante cookie `HttpOnly`. Configurar `SameSite=Strict` para la aplicación local y `Secure` cuando se ejecute mediante HTTPS (en HTTP local de desarrollo no exigirlo).
+- Cada sesión tiene expiración absoluta de 30 minutos desde su creación. No hay renovación automática ni deslizante que permita prolongarla indefinidamente; las solicitudes protegidas no amplían ese límite. Al vencer, se rechaza.
+- En cada operación protegida FastAPI consulta el registro de sesión y comprueba que existe, no está revocado y sigue vigente, además de comprobar el permiso administrativo. No basta con validar la cookie en cliente.
+- Cerrar sesión revoca en SQLite el registro vigente y expira la cookie en la respuesta. El identificador revocado no vuelve a autorizar solicitudes.
 - No guardar tokens de autenticación en `localStorage` ni `sessionStorage`. Nunca incluir contraseñas, hashes, cookies, identificadores de sesión o secretos en logs o respuestas HTTP.
 - Toda creación, actualización y eliminación de edificios/departamentos exige sesión administrativa. FastAPI valida sesión y permiso en cada solicitud protegida; ocultar botones React no es control de seguridad.
-- Todas las operaciones que modifican datos requieren protección CSRF: el backend emite un token CSRF ligado a la sesión y valida un token no predecible en cada solicitud de modificación; rechaza token ausente, incorrecto o sesión/origen inválido. No aceptar mutaciones mediante GET. Documentar la estrategia de transporte del token sin exponerlo en URL ni logs.
+- Todas las operaciones que modifican datos requieren protección CSRF: token no predecible ligado a la sesión correspondiente, validado por backend en cada mutación. Rechazar token ausente/incorrecto, sesión/origen inválido. No aceptar mutaciones mediante GET. Documentar transporte sin exponer token en URL ni logs.
 - Visitantes pueden consultar catálogo sin autenticarse.
 
 ## Pruebas y seguridad
@@ -46,17 +49,24 @@ Despliegue, pagos, geocodificación, rutas, analítica, importación/exportació
 - [ ] PR1-A7: con variable ausente, acceso administrativo se deniega y catálogo sigue disponible; con hash malformado se informa error genérico de configuración sin exponer secreto. Pytest verifica ambos casos.
 - [ ] PR1-A8: cookie de sesión es HttpOnly, SameSite=Strict, Secure bajo HTTPS y expira a los 30 minutos; Pytest verifica atributos/configuración de respuesta.
 - [ ] PR1-A9: cierre de sesión invalida sesión en servidor y cookie; solicitudes posteriores protegidas se rechazan. Pytest verifica flujo completo.
-- [ ] PR1-A10: todas las mutaciones requieren token CSRF válido; Pytest verifica rechazo de token ausente/incorrecto y aceptación del válido. Mutaciones por GET no existen.
-- [ ] PR1-A11: tokens no se almacenan en localStorage/sessionStorage; revisión de código y prueba de cliente verifican la ausencia.
-- [ ] PR1-A12: logs y respuestas de error no revelan contraseñas, hashes, cookies, sesiones ni secretos; pruebas/revisión con entradas centinela lo verifican.
-- [ ] PR1-A13: mapa muestra edificios válidos y atribución; Vitest verifica marcadores/estados sin red real.
-- [ ] PR1-A14: suites Pytest y Vitest pasan y resultados/comandos exactos quedan registrados.
-- [ ] PR1-A15: ZAP y pruebas manuales se realizan solo contra instancia local autorizada; alcance, método, fecha y resultado se registran.
-- [ ] PR1-A16: hallazgos iniciales tienen ID y evidencia original preservada con copia sanitizada cuando corresponda.
-- [ ] PR1-A17: criterios y pruebas se trazan a registro de ejecución y evidencia asociada cuando corresponda.
+- [ ] PR1-A10: cada login correcto genera un identificador de sesión criptográficamente aleatorio nuevo; Pytest verifica que no reutiliza el identificador anterior.
+- [ ] PR1-A11: la sesión se almacena en SQLite del lado servidor; Pytest verifica creación y lectura del registro mediante la cookie.
+- [ ] PR1-A12: cookie y servidor aplican expiración absoluta a los 30 minutos, sin renovación automática por actividad; Pytest verifica caducidad y que solicitudes no extienden el vencimiento.
+- [ ] PR1-A13: cada operación protegida valida en servidor existencia, vigencia y estado no revocado de la sesión; Pytest verifica sesión desconocida, caducada y revocada rechazadas.
+- [ ] PR1-A14: logout marca la sesión revocada en SQLite y expira la cookie; Pytest verifica que la sesión ya no autoriza solicitudes.
+- [ ] PR1-A15: todas las mutaciones requieren token CSRF vinculado a sesión válida; Pytest verifica rechazo ausente/incorrecto, aceptación válido, y rechazo de token perteneciente a otra sesión. Mutaciones por GET no existen.
+- [ ] PR1-A16: tokens no se almacenan en localStorage/sessionStorage; revisión de código y prueba de cliente verifican la ausencia.
+- [ ] PR1-A17: logs y respuestas de error no revelan contraseñas, hashes, cookies, sesiones ni secretos; pruebas/revisión con entradas centinela lo verifican.
+- [ ] PR1-A18: mapa muestra edificios válidos y atribución; Vitest verifica marcadores/estados sin red real.
+- [ ] PR1-A19: suites Pytest y Vitest pasan y resultados/comandos exactos quedan registrados.
+- [ ] PR1-A20: ZAP y pruebas manuales se realizan solo contra instancia local autorizada; alcance, método, fecha y resultado se registran.
+- [ ] PR1-A21: hallazgos iniciales tienen ID y evidencia original preservada con copia sanitizada cuando corresponda.
+- [ ] PR1-A22: criterios y pruebas se trazan a registro de ejecución y evidencia asociada cuando corresponda.
 
 ## Verificación y evidencia
 Usar formatos de `harness/runs/README.md` y `harness/evidence/README.md`. No probar sistemas externos. Registrar validaciones no ejecutadas y motivo. Si no hay hallazgos, conservar reporte y declarar resultado explícito sin hallazgos.
 
 ## Decisiones cerradas
-Quedan fijadas reglas de dominio, Argon2id, variable `ADMIN_PASSWORD_HASH`, sesión por cookie, atributos/expiración, cierre de sesión, CSRF, autorización backend y comportamiento ante configuración inválida. Los nombres de endpoints y detalles de implementación se concretan sin debilitar estas decisiones y sin ampliar alcance.
+Quedan fijadas reglas de dominio, Argon2id y variable `ADMIN_PASSWORD_HASH`; almacenamiento de sesiones en SQLite; identificador aleatorio seguro nuevo por login; validación en cada operación; expiración absoluta no deslizante de 30 minutos; revocación en logout; cookie y atributos; CSRF vinculado a sesión; autorización backend y comportamiento ante configuración inválida. Los nombres de endpoints y detalles de implementación se concretan sin debilitar estas decisiones y sin ampliar alcance.
+
+
