@@ -19,13 +19,14 @@ CasaNova es una aplicación local para administrar edificios y departamentos y o
 - No instalar dependencias hasta que se apruebe el inicio de PR1.
 
 ## Seguridad y evidencia
-- Un único perfil administrador inicia sesión mediante autenticación local. La contraseña se configura mediante variable(s) de entorno, nunca se almacena en texto plano y se verifica con hash seguro.
-- El backend FastAPI autoriza toda creación, actualización y eliminación de edificios y departamentos. Ocultar controles en React no concede seguridad. Visitantes consultan libremente el catálogo.
-- No implementar registro público, recuperación de contraseña ni múltiples administradores. No publicar credenciales, hashes de contraseña, tokens ni secretos. Documentar configuración usando nombres de variables y valores ficticios/no secretos, con instrucciones para definirlos localmente fuera del control de versiones.
-- No introduzcas vulnerabilidades intencionalmente. Usa validación de entradas y manejo seguro de errores.
-- PR1 incluye pruebas con OWASP ZAP y pruebas manuales autorizadas sobre CasaNova local; conserva evidencia original de hallazgos sin alterar y una copia/resumen sanitizado para el repositorio si contiene datos sensibles.
-- PR2 trata los hallazgos registrados en PR1: confirma, corrige cuando proceda, vuelve a probar y compara resultados. Registra falsos positivos y riesgos pendientes con justificación.
-- Nunca pruebes sistemas ajenos. No guardes secretos, credenciales ni datos personales reales en evidencias versionadas.
+- Hay un único administrador. La aplicación recibe el hash Argon2id de su contraseña por `ADMIN_PASSWORD_HASH`; nunca guardar ni versionar contraseña original, hash real o secretos. No usar credenciales predeterminadas. Documentar generación local segura del hash y configuración de la variable en PowerShell sin incluir valores funcionales en el repositorio.
+- La autenticación usa sesiones mediante cookies `HttpOnly`, `SameSite=Strict` para la aplicación local y `Secure` cuando se use HTTPS. La sesión tiene expiración absoluta de 30 minutos y se invalida al cerrar sesión. No almacenar tokens de autenticación en `localStorage` ni `sessionStorage`.
+- Toda operación que modifica información requiere sesión administrativa y protección CSRF validada por FastAPI. El backend comprueba sesión y autorización en cada operación protegida; ocultar controles React no es seguridad.
+- Si `ADMIN_PASSWORD_HASH` no está configurada, el acceso administrativo permanece deshabilitado; el catálogo público sigue disponible. Hash malformado produce error de configuración seguro, sin revelar valores sensibles.
+- Nunca mostrar contraseñas, hashes, cookies, identificadores de sesión ni secretos en logs o respuestas HTTP.
+- No implementar registro público, recuperación de contraseñas ni múltiples administradores.
+- No introduzcas vulnerabilidades intencionalmente. PR1 incluye pruebas ZAP y manuales autorizadas solo contra CasaNova local; preserva evidencia original y sanitiza copias versionables. PR2 revisa y mitiga hallazgos de PR1, repite validaciones y compara resultados.
+- No pruebes sistemas ajenos. No guardes secretos, credenciales ni datos personales reales en evidencias versionadas.
 
 ## Aceptación
 Una entrega se acepta solo cuando cada criterio verificable de su SPEC tiene resultado y evidencia asociada cuando corresponda, y todas las pruebas requeridas están registradas. Las excepciones o riesgos pendientes deben quedar documentados y aprobados por el propietario.
