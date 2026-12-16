@@ -1,2 +1,3 @@
-Vitest 3.2.7: 1 test file, 2 tests passed (public catalog and map marker/attribution).
-Vite 6.4.6 production build: passed; TypeScript compilation passed.
+Frontend final: Vitest 3.2.7, 1 file / 3 tests passed.
+Build: TypeScript compilation and Vite 6.4.6 production build passed.
+Includes a test that reloads an authenticated app, retrieves the session-bound CSRF token, and sends it as X-CSRF-Token on a write.
