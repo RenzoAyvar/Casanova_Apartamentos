@@ -10,3 +10,4 @@ frontend/dist/
 frontend/.vite/
 __pycache__/
 *.py[cod]
+.run/
