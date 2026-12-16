@@ -19,6 +19,9 @@ CasaNova es una aplicación local para administrar edificios y departamentos y o
 - No instalar dependencias hasta que se apruebe el inicio de PR1.
 
 ## Seguridad y evidencia
+- Un único perfil administrador inicia sesión mediante autenticación local. La contraseña se configura mediante variable(s) de entorno, nunca se almacena en texto plano y se verifica con hash seguro.
+- El backend FastAPI autoriza toda creación, actualización y eliminación de edificios y departamentos. Ocultar controles en React no concede seguridad. Visitantes consultan libremente el catálogo.
+- No implementar registro público, recuperación de contraseña ni múltiples administradores. No publicar credenciales, hashes de contraseña, tokens ni secretos. Documentar configuración usando nombres de variables y valores ficticios/no secretos, con instrucciones para definirlos localmente fuera del control de versiones.
 - No introduzcas vulnerabilidades intencionalmente. Usa validación de entradas y manejo seguro de errores.
 - PR1 incluye pruebas con OWASP ZAP y pruebas manuales autorizadas sobre CasaNova local; conserva evidencia original de hallazgos sin alterar y una copia/resumen sanitizado para el repositorio si contiene datos sensibles.
 - PR2 trata los hallazgos registrados en PR1: confirma, corrige cuando proceda, vuelve a probar y compara resultados. Registra falsos positivos y riesgos pendientes con justificación.
