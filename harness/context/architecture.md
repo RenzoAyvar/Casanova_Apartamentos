@@ -1,19 +1,22 @@
 # Arquitectura prevista
 
 ## Vista general
-Aplicación web local con frontend SPA React + TypeScript + Vite y backend HTTP FastAPI. El frontend consume la API JSON del backend; el backend valida entradas, aplica reglas sencillas de dominio y usa SQLAlchemy para persistir en SQLite. El mapa se renderiza en el navegador con Leaflet y teselas de OpenStreetMap.
+Aplicación web local Windows: frontend SPA React + TypeScript + Vite consume API JSON de FastAPI. FastAPI valida y autoriza solicitudes, aplica reglas del dominio y persiste mediante SQLAlchemy en SQLite. Leaflet renderiza edificios en OpenStreetMap. No hay microservicios.
 
-## Componentes
-- **Frontend:** vistas para listado/detalle y formularios de edificios y departamentos; cliente HTTP tipado; componentes de mapa. Vitest para pruebas unitarias y de componentes.
-- **Backend:** routers FastAPI, esquemas de entrada/salida, capa de acceso SQLAlchemy y modelos de edificios/departamentos. Pytest para API, persistencia y validaciones.
-- **Datos:** SQLite local. Un edificio tiene nombre/dirección y coordenadas geográficas; sus departamentos se relacionan con el edificio. Definir campos obligatorios, tipos y reglas de unicidad en el SPEC antes de codificar.
-- **Mapa:** marcadores derivados de coordenadas válidas almacenadas; atribución y configuración de teselas conforme a OpenStreetMap. No se envían datos de gestión a proveedores de mapas.
+## Componentes y datos
+- **Frontend:** catálogo de consulta pública, vistas/formularios de administración y mapa. Cliente API tipado. Vitest para UI, catálogo, permisos presentados y mapa.
+- **Backend:** rutas FastAPI, esquemas de validación, capa SQLAlchemy y modelos.
+- **Edificio:** nombre, dirección, latitud y longitud.
+- **Departamento:** edificio relacionado, número, piso, área, dormitorios, baños, precio, descripción y estado.
+- **Persistencia:** SQLite local. Reglas de obligatoriedad, rangos, estados, unicidad y eliminación se cierran en SPEC/decisiones antes de codificar.
+- **Mapa:** marcadores basados en coordenadas válidas y atribución visible. No se envían datos del catálogo a un proveedor de mapas; solo se cargan teselas públicas de OpenStreetMap.
 
-## Límites de confianza y operación
-El navegador solo accede a la API local configurada. La API valida tipos, rangos y relaciones, no expone trazas internas ni secretos. SQLite y los archivos de desarrollo permanecen locales. CORS se limita al origen de desarrollo documentado. No incluir autenticación salvo que se apruebe como cambio de alcance; no exponer la instancia local a redes públicas.
+## Perfiles y límites de confianza
+Visitantes consultan el catálogo; administradores pueden modificar edificios y departamentos. El backend es la autoridad para permisos, no solo la interfaz. El mecanismo local de autorización, configuración y manejo seguro de credenciales debe documentarse antes de implementación. CORS se limita al origen local requerido. Errores no revelan trazas ni secretos. No exponer la instancia local a redes públicas.
 
-## Entorno y verificación
-Windows local, sin contenedores ni servicios administrados. Comandos reproducibles de instalación/ejecución se documentarán con las entregas. Backend: Pytest; frontend: Vitest. OWASP ZAP analiza únicamente la instancia local de prueba, con alcance y resultados registrados.
+## Flujo de entregas
+- PR1 construye el producto completo y ejecuta pruebas funcionales, OWASP ZAP y comprobaciones manuales iniciales; conserva inventario y evidencia original de hallazgos.
+- PR2 revisa y mitiga hallazgos confirmados, repite seguridad, ejecuta regresión funcional y compara resultados. No añade funciones de negocio.
 
-## Decisiones pendientes para SPEC
-Los SPEC fijarán campos y reglas concretas, contratos/rutas API, estrategia de borrado de relaciones, límites de paginación si aplican, versiones compatibles y comandos Windows. Mantenerlos simples y dentro de objetivos.
+## Entorno y restricciones
+Windows local, React/Vite, FastAPI/SQLAlchemy/SQLite, Leaflet/OpenStreetMap, Pytest y Vitest. Sin Docker, PostgreSQL, Alembic, AWS, microservicios ni servicios pagos. No instalar dependencias antes de aprobar PR1.

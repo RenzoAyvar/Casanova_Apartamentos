@@ -1,23 +1,24 @@
 # Objetivos del proyecto CasaNova
 
 ## Propósito
-Desarrollar una aplicación web local que permita administrar edificios y sus departamentos, consultar sus datos y visualizar geográficamente los edificios.
+Entregar una aplicación web local que permita administrar edificios y departamentos asociados, publicar un catálogo de consulta y visualizar las ubicaciones de los edificios en un mapa.
 
-## Objetivos funcionales
-1. Permitir crear, consultar, actualizar y eliminar edificios.
-2. Permitir gestionar departamentos asociados a un edificio y consultar sus datos.
-3. Mostrar edificios en un mapa mediante Leaflet y OpenStreetMap a partir de coordenadas guardadas.
-4. Mantener coherencia entre los datos mostrados y persistidos.
+## Alcance funcional
+- Edificios: nombre, dirección, latitud y longitud; operaciones CRUD para el perfil administrador.
+- Departamentos asociados a edificios: número, piso, área, dormitorios, baños, precio, descripción y estado; operaciones CRUD para el perfil administrador.
+- Catálogo público para visitantes, con consulta de edificios y departamentos disponibles y su información pertinente.
+- Mapa Leaflet + OpenStreetMap para visualizar edificios georreferenciados.
+- Perfil administrador para gestionar información y perfil visitante para consultar.
 
-## Objetivos de calidad
-- Interfaz React + TypeScript construida con Vite y verificable con Vitest.
-- API FastAPI con SQLAlchemy y persistencia SQLite; verificable con Pytest.
-- Validación de datos, manejo claro de errores y controles básicos de seguridad.
-- Operación reproducible en Windows de forma local.
-- Evidencia rastreable de pruebas funcionales, de integración y seguridad, incluida la ejecución autorizada de OWASP ZAP.
+## Calidad y seguridad
+- React + TypeScript + Vite, con pruebas Vitest.
+- FastAPI + SQLAlchemy + SQLite, con pruebas Pytest.
+- Operación reproducible local en Windows.
+- PR1 entrega aplicación funcional, pruebas funcionales y evidencia inicial de pruebas de penetración OWASP ZAP y manuales.
+- PR2 revisa hallazgos de PR1, mitiga vulnerabilidades confirmadas, repite pentesting, ejecuta regresión funcional y compara resultados.
 
 ## Límites
-No incluir Docker, AWS, PostgreSQL, Alembic, servicios pagos ni funcionalidades fuera de la gestión de edificios/departamentos, consulta de información y mapa. No implementar todavía hasta aprobar la estructura del Harness y ambos SPEC.
+No Docker, PostgreSQL, Alembic, AWS, microservicios, servicios pagos, dependencias antes de aprobar PR1 ni funcionalidades innecesarias. PR2 no agrega funcionalidades de negocio.
 
 ## Medición
-Cada requisito se vincula a criterios de aceptación en `harness/build/SPEC-PR1.md` o `SPEC-PR2.md`. El estado se registra por criterio en `harness/runs/` y se respalda con referencias a evidencia en `harness/evidence/`.
+Los criterios de PR1 y PR2 están en sus SPEC. Cada criterio se vincula a validación, registro de ejecución y evidencia cuando corresponda conforme a `harness/runs/README.md` y `harness/evidence/README.md`.

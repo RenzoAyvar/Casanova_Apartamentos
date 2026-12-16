@@ -1,30 +1,28 @@
 # AGENTS.md — CasaNova
 
-## Alcance
-CasaNova es una aplicación local para gestionar edificios y departamentos, consultar su información y visualizar ubicaciones geográficas. Respeta los objetivos en `harness/GOALS.md`, la arquitectura en `harness/context/architecture.md`, el plan en `harness/PLANS.md` y el SPEC de la entrega activa.
+## Propósito y autoridad
+CasaNova es una aplicación local para administrar edificios y departamentos y ofrecer un catálogo público de consulta. Sigue `harness/GOALS.md`, `harness/context/architecture.md`, `harness/PLANS.md` y el SPEC de la entrega activa. Hay exactamente dos Pull Requests: PR1 entrega la aplicación funcional y evidencia de seguridad inicial; PR2 mitiga vulnerabilidades confirmadas y verifica el resultado. No crees otros PR.
 
-## Flujo de trabajo
-- Antes de implementar, revisa el SPEC correspondiente y registra el alcance y criterios de aceptación.
-- Trabaja únicamente en la entrega activa (PR1 o PR2); no mezcles alcance de entregas.
-- No implementes funcionalidades no especificadas. Si hay ambigüedad o una decisión que altera el alcance, documenta la pregunta en el registro de ejecución y espera decisión.
-- Mantén los cambios pequeños, tipados y revisables. Actualiza documentación de API y operación cuando cambie el comportamiento.
-- No abras más de dos Pull Requests en todo el proyecto: PR1 y PR2 según `harness/PLANS.md`.
+## Flujo Harness
+1. Antes de trabajar en una entrega, revisa su SPEC, criterios y decisiones cerradas.
+2. Trabaja solo en el alcance de la entrega activa. PR2 no incorpora funcionalidades de negocio.
+3. Para cada criterio, ejecuta la validación indicada cuando corresponda y enlaza evidencia en registros de `harness/runs/` y `harness/evidence/`.
+4. Registra comandos exactos, fecha, entorno, resultado, limitaciones y referencias. No declares éxito para validaciones no ejecutadas.
+5. Ante ambigüedades relevantes, registra la pregunta y espera resolución antes de ampliar alcance.
 
 ## Restricciones técnicas
 - Frontend: React + TypeScript + Vite; pruebas con Vitest.
 - Backend: FastAPI + SQLAlchemy + SQLite; pruebas con Pytest.
-- Mapa: Leaflet con teselas de OpenStreetMap.
-- Desarrollo y ejecución local en Windows.
-- No usar Docker, AWS, PostgreSQL, Alembic ni servicios pagos.
-- No instalar dependencias ajenas a los SPEC ni introducir secretos.
-- No crear vulnerabilidades intencionalmente. Validar entradas y errores de forma segura.
+- Mapa: Leaflet + OpenStreetMap.
+- Entorno local Windows.
+- No Docker, PostgreSQL, Alembic, AWS, microservicios, servicios pagos ni funcionalidades fuera del alcance aprobado.
+- No instalar dependencias hasta que se apruebe el inicio de PR1.
 
-## Calidad y seguridad
-- Cada fase debe satisfacer todos sus criterios verificables antes de considerarse completa.
-- Ejecuta las pruebas indicadas por el SPEC y anota comandos, fecha, resultado y limitaciones en `harness/runs/`.
-- Registra evidencia verificable (salida de pruebas, capturas o reportes sanitizados) bajo `harness/evidence/`, referenciada desde el registro. No guardar credenciales, datos personales reales ni secretos.
-- La validación ZAP es una prueba de seguridad autorizada contra la instancia local de CasaNova; registra configuración, alcance y hallazgos. No pruebes sistemas externos.
-- No declares éxito si una prueba no se ejecutó; marca explícitamente `no ejecutada` y su motivo.
+## Seguridad y evidencia
+- No introduzcas vulnerabilidades intencionalmente. Usa validación de entradas y manejo seguro de errores.
+- PR1 incluye pruebas con OWASP ZAP y pruebas manuales autorizadas sobre CasaNova local; conserva evidencia original de hallazgos sin alterar y una copia/resumen sanitizado para el repositorio si contiene datos sensibles.
+- PR2 trata los hallazgos registrados en PR1: confirma, corrige cuando proceda, vuelve a probar y compara resultados. Registra falsos positivos y riesgos pendientes con justificación.
+- Nunca pruebes sistemas ajenos. No guardes secretos, credenciales ni datos personales reales en evidencias versionadas.
 
-## Registros
-Usa `harness/runs/README.md` para el formato de cada ejecución y `harness/evidence/README.md` para el inventario de evidencia. Conserva registros legibles y vinculados a la entrega/criterio correspondiente.
+## Aceptación
+Una entrega se acepta solo cuando cada criterio verificable de su SPEC tiene resultado y evidencia asociada cuando corresponda, y todas las pruebas requeridas están registradas. Las excepciones o riesgos pendientes deben quedar documentados y aprobados por el propietario.

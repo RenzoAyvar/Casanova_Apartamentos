@@ -1,34 +1,45 @@
-# SPEC — PR1: Base funcional de gestión
+# SPEC — PR1: Construcción de la aplicación y pentesting inicial
 
 ## Estado
-Propuesta para revisión. No implementar hasta aprobación explícita del Harness y de ambos SPEC.
+Propuesta para revisión. No iniciar implementación, instalación de dependencias ni pruebas hasta aprobación del Harness por el propietario.
 
 ## Resultado
-Frontend/backend ejecutables localmente en Windows con gestión CRUD de edificios y departamentos asociados, persistidos en SQLite y cubiertos por pruebas automatizadas.
+Aplicación CasaNova funcional en Windows local, con gestión completa de edificios y departamentos asociados, consulta pública, mapa y evidencia inicial reproducible de seguridad.
 
-## Alcance
-- Configuración mínima React + TypeScript + Vite y FastAPI + SQLAlchemy + SQLite.
-- Edificio: identificador, nombre, dirección, latitud y longitud. Nombre y dirección requeridos; coordenadas requeridas y dentro de rangos geográficos válidos.
-- Departamento: identificador, edificio asociado, número/identificador visible, piso opcional y estado/observación opcional solo si se confirma en diseño. Para mantener alcance mínimo, priorizar identificador visible requerido y piso opcional.
-- Endpoints JSON documentados para listar/crear/consultar/actualizar/eliminar edificios y listar/crear/consultar/actualizar/eliminar departamentos dentro de un edificio.
-- Validación de relaciones; respuesta 404 para recursos inexistentes, 422 para entradas inválidas y errores sin trazas internas.
-- Interfaz para listar/consultar edificios y departamentos y realizar operaciones CRUD; mostrar errores de validación/API.
-- Instrucciones de preparación y ejecución local en Windows.
+## Alcance funcional
+- Frontend React + TypeScript + Vite.
+- Backend FastAPI + SQLAlchemy + SQLite.
+- Administrador gestiona edificios y departamentos mediante CRUD.
+- Edificio: nombre, dirección, latitud y longitud. Validar campos requeridos y rangos geográficos.
+- Departamento asociado a edificio: número, piso, área, dormitorios, baños, precio, descripción y estado. Validar campos, tipos y rangos razonables; definir en documentación qué estados se permiten y qué campos son obligatorios antes de codificar.
+- Visitante consulta un catálogo público de edificios/departamentos y su información, sin permisos de modificación.
+- Leaflet + OpenStreetMap muestra edificios georreferenciados con atribución visible. Sin geocodificación automática.
+- Diferenciar capacidades de administrador y visitante y proteger operaciones de escritura conforme a un mecanismo de autorización documentado antes de implementar. No exponer credenciales de demostración ni secretos en el repositorio.
+- Manejo claro de validaciones, errores y estados de interfaz.
+
+## Pruebas y seguridad
+- Pytest cubre API, validaciones, autorización, CRUD, relaciones y persistencia SQLite.
+- Vitest cubre UI, catálogo, formularios/controles de acceso y mapa con red externa aislada.
+- OWASP ZAP ejecutado contra la instancia local de prueba de CasaNova, con alcance/configuración y fecha registrados.
+- Pruebas manuales de seguridad documentadas con pasos reproducibles, resultado esperado/observado y criterio asociado.
+- Conservar evidencia original de hallazgos (reportes/capturas/logs) sin edición; generar copias sanitizadas para versionar si hay información sensible. Cada hallazgo recibe ID estable, severidad, URL/área, evidencia, pasos de reproducción y estado inicial.
 
 ## Fuera de alcance
-Mapa (PR2), cuentas/autenticación, pagos, despliegue, importación/exportación, analítica y cualquier servicio remoto distinto a teselas del mapa.
+Despliegue, pagos, geocodificación, rutas, analítica, importación/exportación, servicios externos de negocio y cualquier función no descrita arriba.
 
 ## Criterios de aceptación verificables
-- [ ] PR1-A1: backend arranca en Windows con SQLite local siguiendo instrucciones documentadas, sin Docker/AWS/PostgreSQL/Alembic.
-- [ ] PR1-A2: Pytest verifica operaciones CRUD de edificios y departamentos, persistencia y asociación correcta.
-- [ ] PR1-A3: Pytest verifica rechazo de coordenadas fuera de rango, campos requeridos inválidos y referencias inexistentes; errores no incluyen traceback.
-- [ ] PR1-A4: frontend arranca con Vite y permite completar CRUD y ver los datos devueltos por la API.
-- [ ] PR1-A5: Vitest cubre formularios/listados y presentación de errores principales.
-- [ ] PR1-A6: documentación identifica comandos Windows, configuración local y contrato de API.
-- [ ] PR1-A7: ejecución de pruebas y evidencias quedan registradas según `harness/runs/README.md` y `harness/evidence/README.md`.
+- [ ] PR1-A1: frontend y backend arrancan localmente en Windows con instrucciones reproducibles y SQLite; no usan tecnologías excluidas.
+- [ ] PR1-A2: administrador puede crear, consultar, actualizar y eliminar edificios con nombre, dirección y coordenadas; Pytest verifica persistencia, validación y errores.
+- [ ] PR1-A3: administrador puede crear, consultar, actualizar y eliminar departamentos asociados con todos los campos requeridos; Pytest verifica CRUD, relación y validación.
+- [ ] PR1-A4: visitante puede consultar el catálogo y no puede ejecutar operaciones de modificación; pruebas automatizadas verifican lectura pública y denegación de escritura no autorizada.
+- [ ] PR1-A5: mapa presenta edificios con coordenadas válidas, permite identificar ubicación y mantiene atribución de OpenStreetMap; Vitest verifica marcadores/estados sin red real.
+- [ ] PR1-A6: Vitest y Pytest pasan; salidas y comandos exactos quedan registrados.
+- [ ] PR1-A7: OWASP ZAP y pruebas manuales se ejecutan contra la instancia local autorizada; alcance, método, fecha y resultado quedan registrados.
+- [ ] PR1-A8: cada vulnerabilidad inicial tiene ID y evidencia original preservada, además de registro sanitizado versionable cuando corresponda.
+- [ ] PR1-A9: cada criterio y prueba se traza a un registro de ejecución y a evidencia asociada cuando corresponda.
 
 ## Verificación y evidencia
-Pytest y Vitest; registrar comando exacto, versiones relevantes, resultado y fecha. Guardar salidas sanitizadas bajo `harness/evidence/`. No incluir ZAP en esta fase salvo decisión expresa; el análisis de seguridad integral es PR2.
+Usar los formatos de `harness/runs/README.md` y `harness/evidence/README.md`. No ejecutar escaneos contra sistemas externos. Registrar pruebas no ejecutadas como tales y su motivo. Si no se encuentran vulnerabilidades, conservar el reporte de ejecución y declarar explícitamente resultado sin hallazgos.
 
-## Decisiones que deben cerrarse antes de implementar
-Confirmar unicidad del número de departamento por edificio y la política de eliminación de edificio con departamentos: se propone impedir eliminación y responder 409 hasta que los departamentos se eliminen, evitando borrados en cascada inesperados.
+## Decisiones previas a implementación
+Antes de codificar, documentar los valores permitidos de estado, obligatoriedad/rangos de cada campo no especificado, unicidad del número por edificio, política de borrado de edificios con departamentos y mecanismo local de autorización de administrador/visitante. No inventar autenticación o credenciales de producción.

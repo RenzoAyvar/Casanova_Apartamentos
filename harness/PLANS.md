@@ -1,9 +1,9 @@
 # Plan de entregas
 
-Este plan contiene exactamente dos entregas y como máximo dos Pull Requests.
+El proyecto tiene exactamente dos Pull Requests. No se separan las funcionalidades principales entre ellos.
 
-## PR1 — Base funcional de gestión
-Establecer estructura de frontend y backend, persistencia SQLite, API de edificios y departamentos, validación, documentación de ejecución Windows y pruebas automatizadas. Detalle y aceptación: `harness/build/SPEC-PR1.md`.
+## PR1 — Construcción de la aplicación y pentesting inicial
+Entrega la aplicación funcional completa: frontend, backend, CRUD de edificios y departamentos, catálogo público, perfiles administrador/visitante, mapa, Pytest y Vitest. Ejecuta pruebas de penetración con OWASP ZAP y pruebas manuales autorizadas; registra y conserva las evidencias originales de las vulnerabilidades encontradas. Especificación: `harness/build/SPEC-PR1.md`.
 
-## PR2 — Mapa, endurecimiento y verificación final
-Integrar visualización de edificios en Leaflet/OpenStreetMap, completar recorridos de consulta y verificar seguridad y calidad integral, incluyendo OWASP ZAP local. Detalle y aceptación: `harness/build/SPEC-PR2.md`.
+## PR2 — Mitigación de vulnerabilidades y pruebas posteriores
+Se limita a revisar los hallazgos documentados en PR1, corregir vulnerabilidades confirmadas, repetir pentesting, ejecutar pruebas funcionales de regresión, comparar resultados y documentar mitigaciones, falsos positivos y riesgos pendientes. No agrega funcionalidades de negocio. Especificación: `harness/build/SPEC-PR2.md`.

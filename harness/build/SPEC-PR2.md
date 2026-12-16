@@ -1,31 +1,33 @@
-# SPEC — PR2: Mapa y verificación final
+# SPEC — PR2: Mitigación de vulnerabilidades y pruebas posteriores
 
 ## Estado
-Propuesta para revisión. No implementar hasta aprobación explícita del Harness y de ambos SPEC.
+Propuesta para revisión. Se ejecuta únicamente después de PR1 y de contar con su inventario y evidencias iniciales de seguridad.
 
 ## Resultado
-La aplicación de PR1 presenta edificios georreferenciados en un mapa interactivo y alcanza criterios finales de calidad y seguridad documentados.
+Vulnerabilidades confirmadas de PR1 mitigadas y verificadas, con comparación trazable de pruebas iniciales y posteriores. La aplicación conserva las funcionalidades entregadas en PR1.
 
-## Alcance
-- Integrar Leaflet en la interfaz React y mostrar marcadores para edificios con coordenadas válidas.
-- Usar teselas de OpenStreetMap con atribución visible. Documentar dependencia de conectividad para cargar teselas.
-- Al seleccionar un marcador, mostrar nombre/dirección y enlace a la información del edificio; al seleccionar un edificio, centrar/enfocar el mapa en su ubicación.
-- Estados de carga, error y ausencia de edificios; el resto de CRUD de PR1 sigue operativo.
-- Pruebas frontend del mapa con dependencias externas aisladas y pruebas de backend que garanticen coordenadas válidas.
-- Ejecutar OWASP ZAP contra la instancia local de prueba, con alcance explícito, y clasificar/remediar hallazgos pertinentes antes de cerrar.
+## Alcance exclusivo
+- Revisar cada hallazgo identificado en PR1 y confirmar reproducibilidad, impacto y clasificación.
+- Corregir vulnerabilidades confirmadas, priorizadas por severidad y riesgo.
+- Repetir OWASP ZAP con alcance/configuración comparable sobre la instancia local.
+- Repetir pruebas manuales pertinentes a los hallazgos.
+- Ejecutar Pytest y Vitest como regresión funcional y añadir o ajustar pruebas de regresión de seguridad necesarias.
+- Comparar resultados iniciales/finales por ID: estado, severidad, evidencia y explicación.
+- Documentar mitigaciones, falsos positivos con justificación y riesgos pendientes con impacto/decisión.
 
 ## Fuera de alcance
-Geocodificación automática, rutas, ubicación del usuario, proveedores pagos, mapas sin conexión, autenticación y despliegue.
+Nuevas funcionalidades de negocio, cambios de diseño no necesarios para mitigar hallazgos, ampliación del catálogo/mapa, nuevas integraciones y refactorizaciones ajenas a los riesgos documentados.
 
 ## Criterios de aceptación verificables
-- [ ] PR2-A1: mapa muestra un marcador por cada edificio cargado con coordenadas válidas.
-- [ ] PR2-A2: marcador y selección de edificio permiten identificar y abrir la información del edificio correspondiente.
-- [ ] PR2-A3: atribución de OpenStreetMap es visible y la interfaz maneja carga/error/resultado vacío.
-- [ ] PR2-A4: Vitest verifica renderizado de marcadores, selección y estados del mapa sin depender de red real.
-- [ ] PR2-A5: suite Pytest y Vitest completa pasa y su salida está registrada.
-- [ ] PR2-A6: OWASP ZAP se ejecuta solo contra la instancia local autorizada; reporte sanitizado y alcance quedan registrados. Hallazgos altos/críticos quedan corregidos o PR2 no se acepta; cualquier excepción requiere decisión documentada del propietario.
-- [ ] PR2-A7: instrucciones Windows permiten reproducir la ejecución local y las verificaciones sin tecnologías excluidas.
-- [ ] PR2-A8: trazabilidad de todos los criterios y evidencias queda en registros del Harness.
+- [ ] PR2-A1: todos los hallazgos de PR1 tienen revisión documentada, clasificación confirmada/no confirmada y evidencia asociada.
+- [ ] PR2-A2: cada vulnerabilidad confirmada corregida tiene cambio vinculado, prueba de regresión que reproduce el caso corregido y evidencia posterior.
+- [ ] PR2-A3: OWASP ZAP se repite contra la misma aplicación local con alcance comparable; configuración, fecha, salida y limitaciones quedan registradas.
+- [ ] PR2-A4: pruebas manuales relevantes se repiten con pasos y resultados comparables.
+- [ ] PR2-A5: Pytest y Vitest de regresión pasan, o cualquier fallo queda documentado y bloquea aceptación hasta resolución/aprobación explícita.
+- [ ] PR2-A6: comparación inicial/final muestra por hallazgo el estado y evidencia antes/después, incluidos falsos positivos justificados y riesgos pendientes.
+- [ ] PR2-A7: ningún riesgo alto/crítico confirmado queda marcado como mitigado sin evidencia; excepciones requieren decisión explícita documentada del propietario.
+- [ ] PR2-A8: no se agregan funcionalidades de negocio y los cambios quedan limitados a mitigación y validación.
+- [ ] PR2-A9: registros y evidencias siguen los formatos del Harness, con datos sensibles sanitizados.
 
 ## Verificación y evidencia
-Registrar versión/configuración de ZAP, URL objetivo local, modo/perfil de escaneo, fecha, resumen y referencias al reporte sanitizado. No guardar tokens, datos personales ni información sensible. Ejecutar Pytest y Vitest y anotar cada resultado.
+Conservar reporte original de ZAP posterior en ubicación controlada y referencia/hash o metadatos suficientes para identificarlo; versionar un resumen sanitizado. Mantener evidencia inicial inalterada. Registrar comandos, versiones, entorno, alcance, resultados y relación con criterios de aceptación.
