@@ -1,0 +1,21 @@
+
+> casanova-frontend@0.1.0 test
+> vitest run --run
+
+
+ RUN  v3.2.7 D:/Programas_Varios/Para_Nube/Examen_Final/frontend
+
+ ✓ src/App.test.tsx (3 tests) 474ms
+   ✓ CasaNova catalog > renders public building and apartment information without login  308ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  23:53:12
+   Duration  13.66s (transform 1.13s, setup 0ms, collect 2.55s, tests 474ms, environment 9.15s, prepare 706ms)
+
+Build de producción:
+> npm run build
+> tsc -b && vite build
+vite v6.4.6 building for production...
+✓ 74 modules transformed.
+✓ built in 5.79s

@@ -1,10 +1,13 @@
 import os
+import hashlib
+import secrets
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
 os.environ["CASANOVA_DATABASE_URL"] = "sqlite:///./test_casanova.db"
-from app.main import AdminSession, Base, SessionLocal, app, engine
+from app.main import AdminSession, Base, SessionLocal, app, engine, utc_now
 
 client = TestClient(app)
 
@@ -109,3 +112,88 @@ def test_secure_cookie_when_https_enabled(monkeypatch):
     response = TestClient(app).post("/api/auth/login", json={"password":"test-password-only"}, headers={"Origin":"http://localhost:5173"})
     assert response.status_code == 200
     assert "secure" in response.headers["set-cookie"].lower()
+
+
+def test_login_and_csrf_recovery_stores_only_hash(monkeypatch):
+    c, login_token = admin_client(monkeypatch)
+    recovered = c.get("/api/auth/csrf")
+    assert recovered.status_code == 200
+    assert recovered.headers["cache-control"] == "no-store"
+    token = recovered.json()["csrf_token"]
+    sid = c.cookies.get("casanova_session")
+    assert token and token != login_token
+    with SessionLocal() as db:
+        record = db.get(AdminSession, sid)
+        assert record is not None
+        assert record.csrf_hash == hashlib.sha256(token.encode()).hexdigest()
+        assert record.csrf_hash != token
+        assert token not in repr(record.__dict__)
+
+
+def test_csrf_recovery_after_restoring_session(monkeypatch):
+    c, _ = admin_client(monkeypatch)
+    sid = c.cookies.get("casanova_session")
+    restored = TestClient(app)
+    restored.cookies.set("casanova_session", sid)
+    response = restored.get("/api/auth/csrf")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert len(response.json()["csrf_token"]) >= 32
+
+
+def test_recovered_csrf_token_allows_admin_write(monkeypatch):
+    c, _ = admin_client(monkeypatch)
+    token = c.get("/api/auth/csrf").json()["csrf_token"]
+    response = c.post("/api/buildings", json={"name":"Casa","address":"Av. Uno","latitude":0,"longitude":0}, headers={"Origin":"http://localhost:5173","X-CSRF-Token":token})
+    assert response.status_code == 201
+
+
+def test_previous_csrf_token_rejected_after_rotation(monkeypatch):
+    c, old_token = admin_client(monkeypatch)
+    new_token = c.get("/api/auth/csrf").json()["csrf_token"]
+    headers={"Origin":"http://localhost:5173","X-CSRF-Token":old_token}
+    body={"name":"Casa","address":"Av. Uno","latitude":0,"longitude":0}
+    assert c.post("/api/buildings", json=body, headers=headers).status_code == 403
+    assert c.post("/api/buildings", json=body, headers={**headers,"X-CSRF-Token":new_token}).status_code == 201
+
+
+def test_incorrect_csrf_token_rejected(monkeypatch):
+    c, _ = admin_client(monkeypatch)
+    response = c.post("/api/buildings", json={"name":"Casa","address":"Av. Uno","latitude":0,"longitude":0}, headers={"Origin":"http://localhost:5173","X-CSRF-Token":"incorrect-token"})
+    assert response.status_code == 403
+
+
+def test_csrf_token_from_another_session_rejected(monkeypatch):
+    c, token = admin_client(monkeypatch)
+    sid = secrets.token_urlsafe(48)
+    other_token = secrets.token_urlsafe(32)
+    now = utc_now()
+    with SessionLocal() as db:
+        db.add(AdminSession(id=sid,csrf_hash=hashlib.sha256(other_token.encode()).hexdigest(),created_at=now,expires_at=now+timedelta(minutes=30),revoked=False))
+        db.commit()
+    other = TestClient(app)
+    other.cookies.set("casanova_session",sid)
+    response = other.post("/api/buildings",json={"name":"Casa","address":"Av. Uno","latitude":0,"longitude":0},headers={"Origin":"http://localhost:5173","X-CSRF-Token":token})
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize("state", ["expired", "revoked"])
+def test_expired_or_revoked_session_cannot_recover_csrf(monkeypatch, state):
+    c, _ = admin_client(monkeypatch)
+    sid = c.cookies.get("casanova_session")
+    with SessionLocal() as db:
+        record = db.get(AdminSession,sid)
+        if state == "expired": record.expires_at = utc_now()-timedelta(seconds=1)
+        else: record.revoked = True
+        db.commit()
+    assert c.get("/api/auth/csrf").status_code == 401
+
+
+def test_logout_revokes_persisted_session(monkeypatch):
+    c, token = admin_client(monkeypatch)
+    sid = c.cookies.get("casanova_session")
+    response = c.post("/api/auth/logout",headers={"Origin":"http://localhost:5173","X-CSRF-Token":token})
+    assert response.status_code == 200
+    with SessionLocal() as db:
+        assert db.get(AdminSession,sid).revoked is True
+    assert c.get("/api/auth/csrf").status_code == 401

@@ -1,0 +1,5 @@
+casanova-frontend@0.1.0 D:\Programas_Varios\Para_Nube\Examen_Final\frontend
+└─┬ vitest@3.2.7
+  ├── @vitest/mocker@3.2.7
+  └── tinypool@1.1.1
+

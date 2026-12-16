@@ -216,9 +216,12 @@ def session_info(record: Annotated[AdminSession, Depends(require_admin)]):
 
 
 @app.get("/api/auth/csrf")
-def csrf_token(record: Annotated[AdminSession, Depends(require_admin)], response: Response):
+def csrf_token(record: Annotated[AdminSession, Depends(require_admin)], response: Response, db: Db):
+    token = secrets.token_urlsafe(32)
+    record.csrf_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    db.commit()
     response.headers["Cache-Control"] = "no-store"
-    return {"csrf_token": record.csrf_token}
+    return {"csrf_token": token}
 
 
 @app.post("/api/auth/logout")
