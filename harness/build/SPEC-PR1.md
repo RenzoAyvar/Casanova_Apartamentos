@@ -1,7 +1,7 @@
 # SPEC — PR1: Construcción de la aplicación y pentesting inicial
 
 ## Estado
-Propuesta para revisión. No iniciar implementación, instalación de dependencias, pruebas ni pentesting hasta aprobación del Harness por el propietario.
+Aprobado por el propietario para implementación. La aceptación de PR1 sigue sujeta a todos los criterios de este SPEC.
 
 ## Resultado
 Aplicación CasaNova funcional en Windows local, con gestión completa de edificios y departamentos asociados, consulta pública, mapa y evidencia inicial reproducible de seguridad.

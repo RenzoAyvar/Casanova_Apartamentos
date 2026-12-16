@@ -1,0 +1,2 @@
+Vitest 3.2.7: 1 test file, 2 tests passed.
+Vite 6.4.6 production build: passed; TypeScript compilation passed.

@@ -1,0 +1,1 @@
+Backend: 6 passed; pytest TestClient emitted one deprecation warning (httpx integration).
